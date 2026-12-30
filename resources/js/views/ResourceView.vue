@@ -326,7 +326,7 @@ onMounted(bootstrap);
                 </AppButton>
             </div>
 
-            <ul v-if="!loading && mode === 'categories' && rows.length" class="grid gap-3 lg:hidden">
+            <ul v-if="!loading && mode === 'categories' && rows.length" class="grid gap-3" :class="isExpense ? 'xl:hidden' : 'lg:hidden'">
                 <li v-for="row in rows" :key="row.id" class="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
                     <div class="flex items-center gap-3">
                         <span
@@ -335,7 +335,7 @@ onMounted(bootstrap);
                         >
                             {{ (row.name || '?').charAt(0).toUpperCase() }}
                         </span>
-                        <button type="button" class="min-w-0 flex-1 truncate text-left text-sm font-semibold" @click="openEdit(row)">
+                        <button type="button" class="min-w-0 flex-1 break-words text-left text-sm font-semibold" @click="openEdit(row)">
                             {{ row.name }}
                         </button>
                         <input
@@ -346,11 +346,11 @@ onMounted(bootstrap);
                             :aria-label="`Select ${row.name}`"
                         >
                     </div>
-                    <div class="mt-3 flex items-center justify-between gap-3">
+                    <div class="mt-3 space-y-2">
                         <AppBadge>{{ row.is_blocked ? 'Blocked' : 'Active' }}</AppBadge>
-                        <div class="flex gap-2">
-                            <AppButton variant="secondary" @click="openEdit(row)">Edit</AppButton>
-                            <AppButton variant="secondary" @click="ask('toggle', row)">{{ row.is_blocked ? 'Unblock' : 'Block' }}</AppButton>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" class="min-h-10 rounded-lg border border-slate-200 px-2 py-2 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:border-slate-700 dark:text-indigo-300 dark:hover:bg-indigo-500/10" @click="openEdit(row)">Edit</button>
+                            <button type="button" class="min-h-10 rounded-lg border border-slate-200 px-2 py-2 text-xs font-semibold text-amber-600 transition hover:bg-amber-50 dark:border-slate-700 dark:text-amber-300 dark:hover:bg-amber-500/10" @click="ask('toggle', row)">{{ row.is_blocked ? 'Unblock' : 'Block' }}</button>
                         </div>
                     </div>
                 </li>
@@ -401,7 +401,7 @@ onMounted(bootstrap);
                 </li>
             </ul>
 
-            <AppTable v-if="!loading && mode === 'categories'" class="hidden lg:block">
+            <AppTable v-if="!loading && mode === 'categories'" :class="isExpense ? 'hidden xl:block' : 'hidden lg:block'">
                 <template #head>
                     <tr>
                         <th class="w-12 px-4 py-3">
