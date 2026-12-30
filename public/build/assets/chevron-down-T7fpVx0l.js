@@ -1,1 +1,0 @@
-import{a as e}from"./AppLayout-C7fzf6w8.js";var t=e(`chevron-down`,[[`path`,{d:`m6 9 6 6 6-6`,key:`qrunsl`}]]);export{t};

@@ -1,0 +1,1 @@
+import{E as e,O as t,v as n}from"./app-cVjIwjA-.js";import{t as r}from"./_plugin-vue_export-helper-BDNMzG2s.js";var i={},a={class:`fw-card`};function o(r,i){return e(),n(`section`,a,[t(r.$slots,`default`)])}var s=r(i,[[`render`,o]]);export{s as t};
