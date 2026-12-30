@@ -356,10 +356,10 @@ onMounted(bootstrap);
                 </li>
             </ul>
 
-            <!-- Phones use cards; larger screens use tables below. -->
-            <ul v-if="!loading && mode === 'entries' && rows.length" class="grid gap-3 lg:hidden">
+            <!-- Compact layouts use cards; wide screens use tables below. -->
+            <ul v-if="!loading && mode === 'entries' && rows.length" class="grid gap-3" :class="isExpense ? 'xl:hidden' : 'lg:hidden'">
                 <li v-for="row in rows" :key="row.id" class="rounded-2xl border border-slate-200 p-3 dark:border-slate-700">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-start gap-3">
                         <span
                             v-if="!isIncome"
                             class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xs font-bold text-white"
@@ -372,23 +372,26 @@ onMounted(bootstrap);
                         </span>
 
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-semibold">{{ row.category?.name || row.source?.name || 'Uncategorised' }}</p>
-                            <p class="truncate text-xs text-slate-500">
-                                {{ date(row.expense_date || row.received_date) }}<template v-if="row.description"> · {{ row.description }}</template>
-                            </p>
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="break-words text-xs font-semibold sm:text-sm">{{ row.category?.name || row.source?.name || 'Uncategorised' }}</p>
+                                    <p class="break-words text-[11px] text-slate-500 sm:text-xs">
+                                        {{ date(row.expense_date || row.received_date) }}<template v-if="row.description"> · {{ row.description }}</template>
+                                    </p>
+                                </div>
+                                <input
+                                    v-model="selectedIds"
+                                    class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600"
+                                    type="checkbox"
+                                    :value="row.id"
+                                    :aria-label="`Select ${row.description || row.category?.name || row.source?.name || 'entry'}`"
+                                >
+                            </div>
+                            <div class="mt-2 flex items-center justify-end gap-2">
+                                <p class="font-mono text-xs font-semibold sm:text-sm" :class="isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100'">{{ money(row.amount) }}</p>
+                                <p v-if="row.is_blocked" class="text-[11px] font-medium text-amber-600 dark:text-amber-400">Blocked</p>
+                            </div>
                         </div>
-
-                        <div class="shrink-0 text-right">
-                            <p class="font-mono text-sm font-semibold" :class="isIncome ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100'">{{ money(row.amount) }}</p>
-                            <p v-if="row.is_blocked" class="text-[11px] font-medium text-amber-600 dark:text-amber-400">Blocked</p>
-                        </div>
-                        <input
-                            v-model="selectedIds"
-                            class="h-4 w-4 shrink-0 rounded border-slate-300 text-indigo-600"
-                            type="checkbox"
-                            :value="row.id"
-                            :aria-label="`Select ${row.description || row.category?.name || row.source?.name || 'entry'}`"
-                        >
                     </div>
                     <div class="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 dark:border-slate-700">
                         <button type="button" class="min-h-11 rounded-lg px-2 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:hover:bg-indigo-500/10" :aria-label="`Edit ${isIncome ? 'income' : 'expense'}`" @click="openEdit(row)">Edit</button>
@@ -424,35 +427,35 @@ onMounted(bootstrap);
             </AppTable>
 
             <!-- Desktop table for expenses (the mobile list above replaces it) -->
-            <AppTable v-if="!loading && mode === 'entries' && isExpense && rows.length" class="hidden lg:block">
+            <AppTable v-if="!loading && mode === 'entries' && isExpense && rows.length" class="hidden xl:block" table-class="table-fixed">
                 <template #head>
                     <tr>
-                        <th class="w-12 px-4 py-3">
+                        <th class="w-12 px-3 py-3">
                             <input class="h-4 w-4 rounded border-slate-300 text-indigo-600" type="checkbox" :checked="allVisibleSelected" @change="toggleSelectAll">
                         </th>
-                        <th class="px-4 py-3">Category</th>
-                        <th class="px-4 py-3">Note</th>
-                        <th class="px-4 py-3">Amount</th>
-                        <th class="px-4 py-3">Date</th>
-                        <th class="px-4 py-3">Method</th>
-                        <th class="px-4 py-3">Actions</th>
+                        <th class="w-40 px-3 py-3">Category</th>
+                        <th class="px-3 py-3">Note</th>
+                        <th class="w-36 px-3 py-3">Amount</th>
+                        <th class="w-36 px-3 py-3">Date</th>
+                        <th class="w-28 px-3 py-3">Method</th>
+                        <th class="w-52 px-3 py-3">Actions</th>
                     </tr>
                 </template>
                 <tr v-for="row in rows" :key="row.id" class="hover:bg-slate-50 dark:hover:bg-slate-700/50">
-                    <td class="px-4 py-3">
+                    <td class="px-3 py-3">
                         <input v-model="selectedIds" class="h-4 w-4 rounded border-slate-300 text-indigo-600" type="checkbox" :value="row.id">
                     </td>
-                    <td class="px-4 py-3">
-                        <span class="flex items-center gap-2">
+                    <td class="px-3 py-3">
+                        <span class="flex min-w-0 items-center gap-2">
                             <span class="h-2.5 w-2.5 rounded-full" :style="{ backgroundColor: row.category?.color || '#6366F1' }" />
-                            {{ row.category?.name || 'Uncategorised' }}
+                            <span class="min-w-0 break-words">{{ row.category?.name || 'Uncategorised' }}</span>
                         </span>
                     </td>
-                    <td class="px-4 py-3 text-slate-500">{{ row.description || '—' }}</td>
-                    <td class="px-4 py-3 font-mono font-semibold">{{ money(row.amount) }}</td>
-                    <td class="px-4 py-3">{{ date(row.expense_date) }}</td>
-                    <td class="px-4 py-3 capitalize text-slate-500">{{ row.payment_method || 'cash' }}<span v-if="row.is_blocked" class="ml-2 text-amber-600">blocked</span></td>
-                    <td class="px-4 py-3"><div class="flex flex-wrap gap-3"><button class="text-indigo-600" @click="openEdit(row)">Edit</button><button class="text-amber-600" @click="ask('toggle', row)">{{ row.is_blocked ? 'Unblock' : 'Block' }}</button><button class="text-red-500" @click="ask('delete', row)">Delete</button></div></td>
+                    <td class="break-words px-3 py-3 text-slate-500">{{ row.description || '—' }}</td>
+                    <td class="whitespace-nowrap px-3 py-3 font-mono font-semibold">{{ money(row.amount) }}</td>
+                    <td class="whitespace-nowrap px-3 py-3">{{ date(row.expense_date) }}</td>
+                    <td class="break-words px-3 py-3 capitalize text-slate-500">{{ row.payment_method || 'cash' }}<span v-if="row.is_blocked" class="ml-2 text-amber-600">blocked</span></td>
+                    <td class="px-3 py-3"><div class="flex flex-wrap gap-x-2 gap-y-1"><button class="text-indigo-600" @click="openEdit(row)">Edit</button><button class="text-amber-600" @click="ask('toggle', row)">{{ row.is_blocked ? 'Unblock' : 'Block' }}</button><button class="text-red-500" @click="ask('delete', row)">Delete</button></div></td>
                 </tr>
             </AppTable>
 
