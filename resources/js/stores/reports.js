@@ -28,11 +28,10 @@ export const useReportsStore = defineStore('reports', {
         sourceBreakdown: [],
         topExpenses: [],
         topIncome: [],
-        budgets: [],
         accounts: {},
         recent: [],
         insights: [],
-        filters: { categories: [], sources: [], accounts: [], presets: [], has_budgets: false },
+        filters: { categories: [], sources: [], accounts: [], presets: [] },
         currency: 'PKR',
 
         loading: false,
@@ -138,7 +137,6 @@ export const useReportsStore = defineStore('reports', {
             this.sourceBreakdown = data.source_breakdown ?? [];
             this.topExpenses = data.top_expenses ?? [];
             this.topIncome = data.top_income ?? [];
-            this.budgets = data.budgets ?? [];
             this.accounts = data.accounts ?? {};
             this.recent = data.recent ?? [];
             this.insights = data.insights ?? [];

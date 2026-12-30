@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Account;
-use App\Models\Budget;
 use App\Models\Business;
 use App\Models\Debt;
 use App\Models\ExpenseCategory;
@@ -88,15 +87,6 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
-
-        $leafCategories->take(3)->values()->each(fn ($category, $i) => Budget::create([
-            'user_id' => $user->id,
-            'category_id' => $category->id,
-            'amount' => [25000, 60000, 120000][$i],
-            'period' => 'monthly',
-            'start_date' => now()->startOfMonth()->toDateString(),
-            'alert_at_percent' => [70, 80, 90][$i],
-        ]));
 
         collect(['FinWise Studio', 'Aziz Consulting'])->each(function ($name) use ($user) {
             $business = Business::create(['user_id' => $user->id, 'name' => $name, 'type' => 'side-hustle', 'currency' => 'PKR', 'started_at' => now()->subYear()]);

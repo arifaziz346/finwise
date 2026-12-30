@@ -30,7 +30,6 @@ class Insights
         $previous = $overview['previous'] ?? null;
         $categories = $overview['category_breakdown'] ?? [];
         $sources = $overview['source_breakdown'] ?? [];
-        $budgets = $overview['budgets'] ?? [];
         $series = $overview['series'] ?? [];
         $period = $overview['period'] ?? [];
 
@@ -100,7 +99,7 @@ class Insights
             $topSource = $sources[0];
             if ((float) $topSource['share'] >= 80) {
                 $insights[] = self::line('income_source', self::WARN, 'Income depends on one source',
-                    sprintf('%.0f%% of your income came from “%s” (%s). A second stream would make your budget far more resilient.',
+                    sprintf('%.0f%% of your income came from “%s” (%s). A second stream would make your finances more resilient.',
                         (float) $topSource['share'], $topSource['category'], self::pkr((float) $topSource['total'])));
             } elseif (count($sources) >= 2) {
                 $insights[] = self::line('income_source', self::OK, 'Income is diversified',
@@ -155,27 +154,7 @@ class Insights
             }
         }
 
-        // 7. Budget pressure -------------------------------------------------
-        foreach (array_slice($budgets, 0, 2) as $budget) {
-            $used = $budget['used_percent'];
-            if ($used === null) {
-                continue;
-            }
-
-            $insights[] = match (true) {
-                $used >= 100 => self::line('budget_' . $budget['id'], self::DANGER, 'Budget exceeded: ' . $budget['category'],
-                    sprintf('%s spent against a limit of %s (%.0f%%). You are %s over.',
-                        self::pkr((float) $budget['spent']), self::pkr((float) $budget['amount']), $used, self::money(abs((float) $budget['remaining'])))),
-                $used >= (float) $budget['alert_at_percent'] => self::line('budget_' . $budget['id'], self::WARN, 'Approaching budget limit: ' . $budget['category'],
-                    sprintf('%.0f%% of the %s limit is used with %s left.',
-                        $used, self::pkr((float) $budget['amount']), self::pkr((float) $budget['remaining']))),
-                default => self::line('budget_' . $budget['id'], self::OK, 'On track: ' . $budget['category'],
-                    sprintf('%.0f%% of the %s limit used, %s still available.',
-                        $used, self::pkr((float) $budget['amount']), self::pkr((float) $budget['remaining']))),
-            };
-        }
-
-        // 8. Upcoming reminders ----------------------------------------------
+        // 7. Upcoming reminders ----------------------------------------------
         if ((float) ($summary['pending_total'] ?? 0) > 0) {
             $insights[] = self::line('pending', self::WARN, 'Unpaid bills in this period',
                 sprintf('%d reminder(s) worth %s are still marked unpaid inside this range.',

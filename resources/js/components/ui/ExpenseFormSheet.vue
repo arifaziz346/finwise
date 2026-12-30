@@ -338,8 +338,8 @@ watch(() => props.options.defaults, (defaults) => {
 
             <!-- Actions -->
             <footer class="flex gap-3 border-t border-slate-100 px-5 py-4 dark:border-slate-700">
-                <AppButton variant="secondary" class="flex-1" @click="$emit('close')">Cancel</AppButton>
-                <AppButton class="flex-[2]" :loading="loading" @click="submit">{{ editing ? 'Save changes' : 'Add expense' }}</AppButton>
+                <AppButton variant="secondary" class="flex-1 text-xs sm:text-sm" @click="$emit('close')">Cancel</AppButton>
+                <AppButton class="flex-[2] text-xs sm:text-sm" :loading="loading" @click="submit">{{ editing ? 'Update expense' : 'Add expense' }}</AppButton>
             </footer>
         </section>
     </div>

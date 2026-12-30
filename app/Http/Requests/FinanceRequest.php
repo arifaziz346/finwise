@@ -45,15 +45,6 @@ class FinanceRequest extends FormRequest
                 'icon' => ['sometimes', 'string', 'max:50'],
                 'is_blocked' => ['sometimes', 'boolean'],
             ],
-            'budgets.store', 'budgets.update' => [
-                'category_id' => [$this->isMethod('post') ? 'required' : 'sometimes', 'integer'],
-                'amount' => [$this->isMethod('post') ? 'required' : 'sometimes', 'numeric', 'min:0.01'],
-                'start_date' => [$this->isMethod('post') ? 'required' : 'sometimes', 'date'],
-                'end_date' => ['sometimes', 'nullable', 'date', 'after_or_equal:start_date'],
-                'period' => ['sometimes', Rule::in(['monthly'])],
-                'alert_at_percent' => ['sometimes', 'integer', 'between:1,100'],
-                'is_blocked' => ['sometimes', 'boolean'],
-            ],
             'reminders.store', 'reminders.update' => [
                 'title' => [$this->isMethod('post') ? 'required' : 'sometimes', 'string', 'max:191'],
                 'amount' => ['sometimes', 'nullable', 'numeric', 'min:0'],
@@ -96,7 +87,6 @@ class FinanceRequest extends FormRequest
                 'color' => ['sometimes', 'string', 'max:20'],
                 'icon' => ['sometimes', 'string', 'max:50'],
                 'sort_order' => ['sometimes', 'integer', 'min:0'],
-                'alert_at_percent' => ['sometimes', 'integer', 'between:1,100'],
                 'notify_before_days' => ['sometimes', 'integer', 'min:0'],
                 'is_active' => ['sometimes', 'boolean'],
                 'is_default' => ['sometimes', 'boolean'],

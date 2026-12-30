@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
-use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ExpenseCategoryController;
 use App\Http\Controllers\Api\V1\ExpenseController;
@@ -53,8 +52,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/expenses-report/pdf', [ExpenseController::class, 'reportPdf']);
         Route::get('/expense-categories/tree', [ExpenseCategoryController::class, 'tree']);
         Route::apiResource('expense-categories', ExpenseCategoryController::class)->except(['show']);
-        Route::get('/budgets/status', [BudgetController::class, 'status']);
-        Route::apiResource('budgets', BudgetController::class);
+        Route::get('/reminders/summary', [ReminderController::class, 'summary']);
         Route::apiResource('reminders', ReminderController::class)->except(['show']);
         Route::post('/reminders/{id}/mark-paid', [ReminderController::class, 'markPaid']);
         Route::post('/reminders/{id}/mark-open', [ReminderController::class, 'markOpen']);

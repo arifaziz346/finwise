@@ -39,7 +39,6 @@ class User extends Authenticatable
     public function expenseCategories() { return $this->hasMany(ExpenseCategory::class); }
     public function expenseRecords() { return $this->hasMany(ExpenseRecord::class); }
     public function businesses() { return $this->hasMany(Business::class); }
-    public function budgets() { return $this->hasMany(Budget::class); }
     public function transfers() { return $this->hasMany(Transfer::class); }
     public function debts() { return $this->hasMany(Debt::class); }
     public function recurringTransactions() { return $this->hasMany(RecurringTransaction::class); }

@@ -13,6 +13,23 @@ class ReminderController extends Controller
     use CrudController;
     protected string $modelClass = Reminder::class;
 
+    public function summary(Request $request)
+    {
+        $reminders = Reminder::where('user_id', $request->user()->id);
+        $pending = (clone $reminders)->where('is_paid', false);
+        $today = $request->validate([
+            'today' => ['sometimes', 'date_format:Y-m-d'],
+        ])['today'] ?? now()->toDateString();
+
+        return response()->json([
+            'total' => (clone $reminders)->count(),
+            'overdue' => (clone $pending)->whereDate('due_date', '<', $today)->count(),
+            'today' => (clone $pending)->whereDate('due_date', $today)->count(),
+            'upcoming' => (clone $pending)->whereDate('due_date', '>', $today)->count(),
+            'completed' => (clone $reminders)->where('is_paid', true)->count(),
+        ]);
+    }
+
     public function markPaid(Request $request, int $id)
     {
         $reminder = Reminder::where('user_id', $request->user()->id)->findOrFail($id);

@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquent;
 
+use App\Models\Reminder;
 use App\Repositories\Interfaces\FinanceRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,13 @@ class EloquentFinanceRepository implements FinanceRepositoryInterface
 
     public function paginate(int $userId, array $filters = [], array $with = []): LengthAwarePaginator
     {
-        $query = $this->modelClass::query()->where('user_id', $userId)->with($with)->latest();
+        $query = $this->modelClass::query()->where('user_id', $userId)->with($with);
+
+        if ($this->modelClass === Reminder::class) {
+            $query->orderBy('is_paid')->orderBy('due_date')->orderBy('due_time');
+        } else {
+            $query->latest();
+        }
 
         foreach (['type', 'status', 'period', 'category_id', 'account_id', 'source_id', 'is_blocked', 'is_paid'] as $field) {
             if (array_key_exists($field, $filters) && $filters[$field] !== '' && $filters[$field] !== null) {
@@ -25,7 +32,7 @@ class EloquentFinanceRepository implements FinanceRepositoryInterface
             ->when($filters['search'] ?? null, function ($q, $value) {
                 $q->where(function ($inner) use ($value) {
                     $inner->whereRaw('1 = 0');
-                    foreach (['name', 'description', 'notes'] as $column) {
+                    foreach (['name', 'title', 'description', 'notes'] as $column) {
                         if (Schema::hasColumn((new $this->modelClass)->getTable(), $column)) {
                             $inner->orWhere($column, 'like', "%{$value}%");
                         }
@@ -43,7 +50,6 @@ class EloquentFinanceRepository implements FinanceRepositoryInterface
         $dateColumn = match ($this->modelClass) {
             \App\Models\IncomeRecord::class => 'received_date',
             \App\Models\ExpenseRecord::class => 'expense_date',
-            \App\Models\Budget::class => 'start_date',
             \App\Models\Reminder::class => 'due_date',
             default => null,
         };

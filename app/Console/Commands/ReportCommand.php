@@ -92,19 +92,6 @@ class ReportCommand extends Command
             );
         }
 
-        if ($overview['budgets'] !== []) {
-            $this->table(
-                ['Budget', 'Limit', 'Spent', 'Remaining', 'Used %'],
-                collect($overview['budgets'])->map(fn ($row) => [
-                    $row['category'],
-                    number_format($row['amount'], 2),
-                    number_format($row['spent'], 2),
-                    number_format($row['remaining'], 2),
-                    $row['used_percent'] ?? '—',
-                ])->all()
-            );
-        }
-
         $insights = Insights::fromOverview($overview);
 
         if ($insights !== []) {

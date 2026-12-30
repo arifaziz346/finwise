@@ -2,7 +2,6 @@
 
 namespace App\Support\Reports;
 
-use App\Models\Budget;
 use App\Models\ExpenseCategory;
 use App\Models\ExpenseRecord;
 use App\Models\IncomeRecord;
@@ -240,7 +239,6 @@ class ReportQuery
             'source_breakdown' => $this->sourceBreakdown(),
             'top_expenses' => $this->topExpenses(),
             'top_income' => $this->topIncome(),
-            'budgets' => $this->budgetProgress(),
             'accounts' => $this->accounts(),
             'recent' => $this->recentTransactions(),
         ];
@@ -347,7 +345,6 @@ class ReportQuery
         $income = (float) $this->incomeQuery($from, $to)->sum('amount');
         $expenses = (float) $this->expenseQuery($from, $to)->sum('amount');
 
-        [$budgetLimit, $budgetRows] = $this->budgetTotals($from, $to);
         [$pendingTotal, $pendingCount] = $this->pendingTotals($from, $to);
 
         $days = (int) $from->diffInDays($to) + 1;
@@ -368,11 +365,6 @@ class ReportQuery
             'avg_per_bucket' => round($income / max($days, 1), 2),
             'income_count' => $this->incomeQuery($from, $to)->count(),
             'expense_count' => $this->expenseQuery($from, $to)->count(),
-            'budget_limit' => round($budgetLimit, 2),
-            'budget_spent' => round($expenses, 2),
-            'budget_used_percent' => $budgetLimit > 0 ? round(($expenses / $budgetLimit) * 100, 1) : null,
-            'budget_remaining' => round($budgetLimit - $expenses, 2),
-            'budget_rows' => $budgetRows->count(),
             'pending_total' => round($pendingTotal, 2),
             'pending_count' => $pendingCount,
             'is_future_period' => $from->greaterThan($today->endOfDay()),
@@ -690,94 +682,6 @@ class ReportQuery
             ->all();
     }
 
-    // ----------------------------------------------------------------- budgets
-
-    /** @return array<int, array<string, mixed>> */
-    public function budgetProgress(): array
-    {
-        $budgets = Budget::query()
-            ->where('user_id', $this->user->id)
-            ->with('category:id,name,color')
-            ->when(! $this->filters['include_blocked'], fn ($q) => $q->where('is_blocked', false))
-            ->get();
-
-        if ($budgets->isEmpty()) {
-            return [];
-        }
-
-        $spendByCategory = $this->expenseQuery()
-            ->selectRaw('category_id, sum(amount) as total')
-            ->groupBy('category_id')
-            ->pluck('total', 'category_id');
-
-        $rangeDays = (int) $this->from->diffInDays($this->to) + 1;
-
-        return $budgets->map(function (Budget $budget) use ($spendByCategory, $rangeDays) {
-            $monthly = (float) $budget->amount;
-            $monthDays = (int) $budget->start_date->daysInMonth;
-            $dailyLimit = $monthDays > 0 ? $monthly / $monthDays : $monthly;
-
-            $overlapStart = $budget->start_date->greaterThan($this->from) ? $budget->start_date->startOfDay() : $this->from;
-            $overlapEnd = $budget->end_date && $budget->end_date->lessThan($this->to) ? $budget->end_date->endOfDay() : $this->to;
-            $overlapDays = $overlapEnd->greaterThanOrEqualTo($overlapStart) ? (int) $overlapStart->diffInDays($overlapEnd) + 1 : 0;
-
-            $limit = round($dailyLimit * $overlapDays, 2);
-            $spent = round((float) ($spendByCategory[$budget->category_id] ?? 0), 2);
-
-            return [
-                'id' => $budget->id,
-                'category' => $budget->category?->name ?? 'Uncategorized',
-                'color' => $budget->category?->color ?? '#6366F1',
-                'period' => $budget->period,
-                'monthly_amount' => round($monthly, 2),
-                'amount' => $limit,
-                'spent' => $spent,
-                'remaining' => round($limit - $spent, 2),
-                'used_percent' => $limit > 0 ? round(($spent / $limit) * 100, 1) : null,
-                'alert_at_percent' => (int) $budget->alert_at_percent,
-                'covers_full_range' => $overlapDays >= $rangeDays,
-                'days' => $overlapDays,
-            ];
-        })->sortByDesc('used_percent')->values()->all();
-    }
-
-    /** @return array{0: float, 1: Collection} */
-    private function budgetTotals(CarbonImmutable $from, CarbonImmutable $to): array
-    {
-        $rangeDays = (int) $from->diffInDays($to) + 1;
-
-        $rows = Budget::query()
-            ->where('user_id', $this->user->id)
-            ->when(! $this->filters['include_blocked'], fn ($q) => $q->where('is_blocked', false))
-            ->get()
-            ->map(function (Budget $budget) use ($from, $to, $rangeDays) {
-                $monthly = (float) $budget->amount;
-                $monthDays = (int) $budget->start_date->daysInMonth;
-                $dailyLimit = $monthDays > 0 ? $monthly / $monthDays : $monthly;
-
-                $overlapStart = $budget->start_date->greaterThan($from) ? $budget->start_date->startOfDay() : $from;
-                $overlapEnd = $budget->end_date && $budget->end_date->lessThan($to) ? $budget->end_date->endOfDay() : $to;
-                $overlapDays = $overlapEnd->greaterThanOrEqualTo($overlapStart)
-                    ? (int) $overlapStart->diffInDays($overlapEnd) + 1
-                    : 0;
-
-                return [
-                    'id' => $budget->id,
-                    'amount' => round($dailyLimit * $overlapDays, 2),
-                    'covers_full_range' => $overlapDays >= $rangeDays,
-                ];
-            });
-
-        $covered = $rows->where('covers_full_range', true)->sum('amount');
-
-        // When at least one budget spans the whole selected range we treat that as
-        // the period limit; otherwise fall back to the prorated sum so the KPI
-        // still means something for partial coverage.
-        $limit = $covered > 0 ? (float) $covered : (float) $rows->sum('amount');
-
-        return [$limit, $rows];
-    }
-
     /** @return array{0: float, 1: int} */
     private function pendingTotals(CarbonImmutable $from, CarbonImmutable $to): array
     {
@@ -876,7 +780,6 @@ class ReportQuery
             'accounts' => $this->user->accounts()->get(['id', 'name', 'type'])->all(),
             'presets' => self::PRESETS,
             'granularities' => self::GRANULARITIES,
-            'has_budgets' => Budget::query()->where('user_id', $this->user->id)->exists(),
         ];
     }
 

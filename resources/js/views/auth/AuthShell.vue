@@ -5,10 +5,9 @@
             <div>
                 <h1 class="max-w-xl text-5xl font-bold tracking-tight">Personal finance, clear enough to act on.</h1>
                 <div class="mt-6 grid gap-3 text-indigo-50">
-                    <p><strong>Dashboard:</strong> monthly income, expense, balance, budget status, and charts.</p>
+                    <p><strong>Dashboard:</strong> monthly income, expenses, balance, and charts.</p>
                     <p><strong>Income:</strong> income categories, entries, filters, and category summary.</p>
                     <p><strong>Expense:</strong> expense categories, entries, filters, reports, CSV, and PDF.</p>
-                    <p><strong>Budget:</strong> category limits, spent amount, remaining balance, and progress.</p>
                     <p><strong>Reminder:</strong> date/time reminders with pending or complete status.</p>
                     <p><strong>Profile:</strong> current user details and password update.</p>
                 </div>

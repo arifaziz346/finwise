@@ -112,7 +112,7 @@
         <td>
             <div class="label">Daily average spend</div>
             <div class="value">{{ $money($summary['avg_daily_expense']) }}</div>
-            <div class="sub">Budget use {{ $summary['budget_used_percent'] === null ? 'no budgets set' : $summary['budget_used_percent'] . '%' }}</div>
+            <div class="sub">Expenses recorded in this period</div>
         </td>
     </tr>
 </table>
@@ -209,31 +209,6 @@
         </td>
     </tr>
 </table>
-
-@if (! empty($report['budgets']))
-    <h2>Budget progress</h2>
-    <table class="data">
-        <thead>
-            <tr><th>Category</th><th class="right">Limit for period</th><th class="right">Spent</th><th class="right">Remaining</th><th class="right">Used</th><th style="width:28%">Progress</th></tr>
-        </thead>
-        <tbody>
-            @foreach ($report['budgets'] as $budget)
-                <tr>
-                    <td>{{ $budget['category'] }}</td>
-                    <td class="right">{{ $money($budget['amount']) }}</td>
-                    <td class="right">{{ $money($budget['spent']) }}</td>
-                    <td class="right {{ $budget['remaining'] < 0 ? 'neg' : '' }}">{{ $money($budget['remaining']) }}</td>
-                    <td class="right">{{ $budget['used_percent'] === null ? '—' : $budget['used_percent'] . '%' }}</td>
-                    <td>
-                        <div class="bar">
-                            <span style="width: {{ min((float) ($budget['used_percent'] ?? 0), 100) }}%; background: {{ ($budget['used_percent'] ?? 0) >= 100 ? '#DC2626' : ((($budget['used_percent'] ?? 0) >= ($budget['alert_at_percent'] ?? 80)) ? '#D97706' : '#059669') }}"></span>
-                        </div>
-                    </td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-@endif
 
 @if (! empty($report['top_expenses']))
     <h2>Largest expenses</h2>

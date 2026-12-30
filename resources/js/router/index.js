@@ -16,7 +16,7 @@ const routes = [
     { path: '/reset-password', component: auth('ResetPasswordView') },
     { path: '/dashboard', component: DashboardView, meta: { auth: true } },
     { path: '/reports', component: ReportsView, meta: { auth: true } },
-    ...['income', 'expenses', 'budgets'].map((slug) => ({
+    ...['income', 'expenses'].map((slug) => ({
         path: `/${slug}`,
         component: ResourceView,
         props: { slug },

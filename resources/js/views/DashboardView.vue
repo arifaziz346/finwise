@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import {
     ArrowRight, ArrowDownLeft, ArrowUpRight, CalendarClock, Download, Loader2,
-    PiggyBank, Plus, RefreshCw, Target, TrendingDown, TrendingUp, Wallet,
+    PiggyBank, Plus, RefreshCw, TrendingDown, TrendingUp, Wallet,
 } from 'lucide-vue-next';
 import AppLayout from '../components/layout/AppLayout.vue';
 import AppCard from '../components/ui/AppCard.vue';
@@ -30,7 +30,6 @@ const busy = ref('');
 const summary = computed(() => reports.summary ?? {});
 const previous = computed(() => reports.previous ?? null);
 const currency = computed(() => reports.currency || 'PKR');
-const hasBudgets = computed(() => (reports.budgets ?? []).length > 0);
 
 const onPreset = async (preset) => {
     busy.value = `preset-${preset}`;
@@ -144,11 +143,6 @@ const donut = computed(() => donutOptions({ currency: currency.value, total: don
 
 const isEmpty = computed(() => !reports.loading && !reports.hasData);
 const topCategories = computed(() => reports.categoryBreakdown.slice(0, 6));
-const budgetTone = computed(() => {
-    const used = summary.value.budget_used_percent;
-    if (used === null || used === undefined) return 0;
-    return used;
-});
 
 onMounted(async () => {
     await reports.loadFilters();
@@ -209,7 +203,7 @@ onMounted(async () => {
         <div v-if="reports.loading && !reports.period.from" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <AppSkeleton v-for="i in 4" :key="i" class="h-32" />
         </div>
-        <div v-else class="grid gap-4 sm:grid-cols-2" :class="hasBudgets ? 'xl:grid-cols-5' : 'xl:grid-cols-4'">
+        <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <AppStatCard
                 label="Income"
                 :value="money(summary.income, currency)"
@@ -246,12 +240,7 @@ onMounted(async () => {
                 <template #icon><PiggyBank class="h-4 w-4" /></template>
             </AppStatCard>
 
-            <AppStatCard v-if="hasBudgets" label="Budget used" :value="money(summary.budget_spent, currency)" tone="amber" :progress="budgetTone" :progress-label="`of ${money(summary.budget_limit, currency)}`" :hint="`${summary.budget_rows} budget${summary.budget_rows === 1 ? '' : 's'} · ${money(summary.budget_remaining, currency)} left`">
-                <template #icon><Target class="h-4 w-4" /></template>
-            </AppStatCard>
-
             <AppStatCard
-                v-else
                 label="Net worth"
                 :value="money(reports.accounts.total, currency)"
                 tone="sky"
@@ -344,31 +333,6 @@ onMounted(async () => {
                 </ul>
             </AppCard>
         </div>
-
-        <!-- Budgets -->
-        <AppCard v-if="hasBudgets" class="mt-5 !p-5">
-            <div class="mb-4 flex items-center justify-between gap-3">
-                <div>
-                    <h2 class="font-bold">Budget progress</h2>
-                    <p class="text-xs text-slate-500">Limits prorated to {{ reports.period.label }}</p>
-                </div>
-                <RouterLink to="/budgets" class="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Manage budgets</RouterLink>
-            </div>
-            <div class="grid gap-4 md:grid-cols-2">
-                <div v-for="budget in reports.budgets" :key="budget.id">
-                    <div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-                        <span class="font-medium">{{ budget.category }}</span>
-                        <span class="font-mono text-xs">{{ money(budget.spent, currency) }} / {{ money(budget.amount, currency) }}</span>
-                    </div>
-                    <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
-                        <div class="h-full rounded-full transition-all duration-500" :class="(budget.used_percent ?? 0) >= 100 ? 'bg-red-500' : (budget.used_percent ?? 0) >= (budget.alert_at_percent ?? 80) ? 'bg-amber-500' : 'bg-emerald-500'" :style="{ width: `${Math.min(budget.used_percent ?? 0, 100)}%` }" />
-                    </div>
-                    <p class="mt-1 text-xs" :class="budget.remaining < 0 ? 'text-red-500' : 'text-slate-500'">
-                        {{ budget.remaining < 0 ? `${money(Math.abs(budget.remaining), currency)} over budget` : `${money(budget.remaining, currency)} remaining` }}
-                    </p>
-                </div>
-            </div>
-        </AppCard>
 
         <p v-if="reports.loading" class="mt-4 flex items-center gap-2 text-xs text-slate-500">
             <Loader2 class="h-3.5 w-3.5 animate-spin" /> Updating figures…

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\Budget;
 use App\Models\ExpenseRecord;
 use App\Models\IncomeRecord;
 use Illuminate\Http\Request;
@@ -15,15 +14,10 @@ class DashboardController extends Controller
         $month = now()->startOfMonth();
         $income = IncomeRecord::where('user_id', $request->user()->id)->where('is_blocked', false)->whereDate('received_date', '>=', $month)->sum('amount');
         $expenses = ExpenseRecord::where('user_id', $request->user()->id)->where('is_blocked', false)->whereDate('expense_date', '>=', $month)->sum('amount');
-        $budgetLimit = Budget::where('user_id', $request->user()->id)->where('is_blocked', false)->sum('amount');
-
         return [
             'monthly_income' => round((float) $income, 2),
             'monthly_expenses' => round((float) $expenses, 2),
             'remaining_balance' => round((float) $income - (float) $expenses, 2),
-            'budget_limit' => round((float) $budgetLimit, 2),
-            'budget_used' => round((float) $expenses, 2),
-            'budget_percent' => (float) $budgetLimit > 0 ? round(((float) $expenses / (float) $budgetLimit) * 100) : 0,
         ];
     }
 

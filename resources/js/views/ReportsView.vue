@@ -1,10 +1,9 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
-import { RouterLink } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import {
     BarChart3, CalendarClock, ChartLine, Download, FileSpreadsheet, FileText, Filter,
-    Loader2, PiggyBank, RefreshCw, SlidersHorizontal, Target, TrendingDown, TrendingUp, Wallet, X,
+    Loader2, PiggyBank, RefreshCw, SlidersHorizontal, TrendingDown, TrendingUp, Wallet, X,
 } from 'lucide-vue-next';
 import AppLayout from '../components/layout/AppLayout.vue';
 import AppCard from '../components/ui/AppCard.vue';
@@ -41,7 +40,6 @@ const previous = computed(() => reports.previous ?? null);
 const currency = computed(() => reports.currency || 'PKR');
 const granularity = computed(() => reports.period.granularity ?? 'auto');
 const bucketLabel = computed(() => reports.period.bucket_label ?? 'Period');
-const hasBudgets = computed(() => (reports.budgets ?? []).length > 0);
 const periodOptions = ['auto', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'];
 
 const syncDraft = () => {
@@ -412,19 +410,6 @@ onMounted(async () => {
             </AppStatCard>
 
             <AppStatCard
-                v-if="hasBudgets"
-                label="Budget used"
-                :value="money(summary.budget_spent, currency)"
-                tone="amber"
-                :progress="summary.budget_used_percent ?? 0"
-                :progress-label="`of ${money(summary.budget_limit, currency)}`"
-                :hint="`${money(summary.budget_remaining, currency)} remaining`"
-            >
-                <template #icon><Target class="h-4 w-4" /></template>
-            </AppStatCard>
-
-            <AppStatCard
-                v-else
                 label="Net worth"
                 :value="money(reports.accounts.total, currency)"
                 tone="sky"
@@ -607,34 +592,6 @@ onMounted(async () => {
                 </ul>
             </AppCard>
         </div>
-
-        <!-- Budgets -->
-        <AppCard v-if="hasBudgets" class="mt-5 !p-5">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="font-bold">Budget performance</h2>
-                    <p class="text-xs text-slate-500">Monthly limits prorated across {{ reports.period.days }} day(s)</p>
-                </div>
-                <RouterLink to="/budgets" class="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Manage budgets</RouterLink>
-            </div>
-            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <div v-for="budget in reports.budgets" :key="budget.id" class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
-                    <div class="mb-2 flex items-baseline justify-between gap-2">
-                        <span class="font-medium">{{ budget.category }}</span>
-                        <span class="text-xs font-semibold" :class="(budget.used_percent ?? 0) >= 100 ? 'text-red-500' : (budget.used_percent ?? 0) >= budget.alert_at_percent ? 'text-amber-600' : 'text-emerald-600'">
-                            {{ budget.used_percent === null ? '—' : percent(budget.used_percent, 0) }}
-                        </span>
-                    </div>
-                    <div class="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
-                        <div class="h-full rounded-full" :class="(budget.used_percent ?? 0) >= 100 ? 'bg-red-500' : (budget.used_percent ?? 0) >= budget.alert_at_percent ? 'bg-amber-500' : 'bg-emerald-500'" :style="{ width: `${Math.min(budget.used_percent ?? 0, 100)}%` }" />
-                    </div>
-                    <div class="mt-2 flex items-baseline justify-between text-xs text-slate-500">
-                        <span>{{ money(budget.spent, currency) }} spent</span>
-                        <span>{{ budget.remaining < 0 ? `${money(Math.abs(budget.remaining), currency)} over` : `${money(budget.remaining, currency)} left` }}</span>
-                    </div>
-                </div>
-            </div>
-        </AppCard>
 
         <p v-if="reports.loading || busy" class="mt-4 flex items-center gap-2 text-xs text-slate-500">
             <Loader2 class="h-3.5 w-3.5 animate-spin" /> {{ reports.loading ? 'Recalculating report…' : 'Working…' }}

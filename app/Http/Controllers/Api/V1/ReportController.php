@@ -18,7 +18,7 @@ class ReportController extends Controller
 {
     /**
      * One call powers the whole report screen: summary, time series, breakdowns,
-     * budgets, top transactions and generated insights.
+     * top transactions and generated insights.
      */
     public function overview(Request $request): array
     {
@@ -160,8 +160,6 @@ class ReportController extends Controller
                 $rows[] = ['Summary', 'Net saved', '', $summary['net'], null, null];
                 $rows[] = ['Summary', 'Savings rate', '', null, null, $summary['savings_rate']];
                 $rows[] = ['Summary', 'Average daily expense', '', $summary['avg_daily_expense'], null, null];
-                $rows[] = ['Summary', 'Budget limit', '', $summary['budget_limit'], null, $summary['budget_used_percent']];
-
                 return $rows;
             }
         };

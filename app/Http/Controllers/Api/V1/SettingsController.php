@@ -35,6 +35,6 @@ class SettingsController extends Controller
         return ['message' => 'Password updated.'];
     }
 
-    public function exportData(Request $request) { return $request->user()->load(['accounts', 'incomeRecords', 'expenseRecords', 'budgets', 'debts']); }
+    public function exportData(Request $request) { return $request->user()->load(['accounts', 'incomeRecords', 'expenseRecords', 'debts']); }
     public function importCsv(Request $request) { $request->validate(['file' => ['required', 'file', 'mimes:csv', 'max:10240']]); return ['message' => 'CSV accepted for processing.']; }
 }
